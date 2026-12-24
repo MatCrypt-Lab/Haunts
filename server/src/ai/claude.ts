@@ -2,18 +2,20 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { MessageCreateParamsNonStreaming } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import type { Config } from '../config';
 import { HttpError } from '../errors';
+import { createOpenAiModel } from './openai';
 
 export type BetaMessage = Anthropic.Beta.BetaMessage;
 export type BetaMessageParam = Anthropic.Beta.BetaMessageParam;
 export type CreateParams = Omit<MessageCreateParamsNonStreaming, 'model' | 'betas' | 'fallbacks'>;
 
-/** The one door to Claude. Tests inject a fake. */
+/** The one door to the AI, Claude or an OpenAI-compatible model. Tests inject a fake. */
 export type AiModel = {
   model: string;
   create(params: CreateParams): Promise<BetaMessage>;
 };
 
 export function createAiModel(config: Config): AiModel | null {
+  if (config.openaiApiKey) return createOpenAiModel({ apiKey: config.openaiApiKey, baseUrl: config.openaiBaseUrl, model: config.aiModel });
   if (!config.anthropicApiKey) return null;
   const client = new Anthropic({ apiKey: config.anthropicApiKey, maxRetries: 2, timeout: 120_000 });
   return {

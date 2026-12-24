@@ -45,8 +45,8 @@ Background location gets a separate review. Expect one or two rounds.
   - Location, approximate: collected, not shared, required, purpose "App functionality". Blocks are about 100 m.
   - Location, precise: processed on device for the private memory. The optional memory backup is end-to-end encrypted, which Play's guidance has treated as not collected. Confirm against the current Data safety help page before submitting.
   - Email address: collected, not shared, purpose "Account management".
-  - Photos: collected only when the user sends one to Ask, shared with Anthropic as a service provider, optional, purpose "App functionality".
-  - Messages ("Other in-app messages"): questions to Ask, processed by Anthropic as a service provider, not stored, optional.
+  - Photos: collected only when the user sends one to Ask, shared with the AI provider (Amazon Bedrock) as a service provider, optional, purpose "App functionality".
+  - Messages ("Other in-app messages"): questions to Ask, processed by the AI provider (Amazon Bedrock) as a service provider, not stored, optional.
   - Audio: none collected; speech is turned into text on the device.
   - User IDs: collected, purpose "App functionality".
   - Data encrypted in transit: yes. Users can request deletion: yes, in-app.

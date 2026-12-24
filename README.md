@@ -166,8 +166,9 @@ The API tests use `postgres://localhost:5432/unfog_test` by default. Set `TEST_D
 | `DEV_RETURN_OTP` | dev only | Returns the code in the API response. Refused when `NODE_ENV=production`. |
 | `MIGRATE_ON_START` | no | Defaults to `true`. Set `false` to run `npm run migrate:prod` separately. |
 | `TRUST_PROXY` | no | Defaults to `true` in production, for correct client IPs behind a load balancer. |
-| `ANTHROPIC_API_KEY` | for AI | Turns on the AI companion. Without it every AI feature is off and the rest works. |
-| `AI_MODEL`, `AI_EFFORT` | no | Defaults `claude-opus-5-5` and `high`. `claude-haiku-5-5` is much cheaper. |
+| `ANTHROPIC_API_KEY` | for AI | Turns on the AI companion. Without it or `OPENAI_API_KEY`, every AI feature is off and the rest works. |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | no | When the key is set, AI runs on this OpenAI-compatible API instead of Claude. The URL defaults to OpenAI. |
+| `AI_MODEL`, `AI_EFFORT` | no | Defaults `claude-opus-5-5` and `high` (`gpt-5.4-mini` with `OPENAI_API_KEY`; effort is Claude only). `claude-haiku-5-5` is much cheaper. |
 | `AI_STATE_SECRET` | production, with AI | At least 32 random characters; signs the conversation state the phone holds. |
 
 ### App (`mobile/.env` or `eas.json` profiles)

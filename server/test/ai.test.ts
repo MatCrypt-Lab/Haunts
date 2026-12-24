@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cellToLatLng, latLngToCell, type AiTurn } from '@unfog/core';
 import type { AiModel, BetaMessage, CreateParams } from '../src/ai/claude';
 import { parseReply } from '../src/ai/agent';
+import { toChatRequest, toMessage } from '../src/ai/openai';
 import { weatherAt } from '../src/ai/geo';
 import { chooseLoop, offset, scoreRoute } from '../src/ai/walks';
 import { bearer, cellsNear, clock, createHarness, KORAMANGALA, newUser, postVisits, resetData, type Harness } from './helpers';
@@ -121,6 +122,15 @@ describe('AI companion', () => {
 // ---------------------------------------------------------------- moderation and quests
 
 describe('AI features', () => {
+  it('writes a block story once and serves it from the cache', async () => {
+    const u = await newUser(h.app, 'asha');
+    queue.push({ stop: 'end_turn', content: [json({ title: 'Coffee corner', text: 'Third Wave is on your left.' })] });
+    const get = () => h.app.inject({ method: 'GET', url: `/ai/story?cell=${cell}`, headers: bearer(u.token) });
+    expect((await get()).json()).toEqual({ cell, title: 'Coffee corner', text: 'Third Wave is on your left.' });
+    expect((await get()).statusCode).toBe(200);
+    expect(requests).toHaveLength(1);
+  });
+
   it('blocks drops the moderator rejects and fails open when it is down', async () => {
     const u = await newUser(h.app, 'asha');
     await postVisits(h.app, u.token, [{ cell, day: '2026-10-14' }]);
@@ -152,6 +162,36 @@ describe('AI features', () => {
 });
 
 // ---------------------------------------------------------------- pure helpers
+
+describe('OpenAI-compatible adapter', () => {
+  it('maps tool turns, errors and photos to chat messages', () => {
+    const r = toChatRequest({
+      max_tokens: 100,
+      system: 'S',
+      messages: [
+        { role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAA' } }, { type: 'text', text: 'hi' }] },
+        { role: 'assistant', content: [toolUse('t1', 'get_weather', {}), toolUse('t2', 'game_status', {})] as never },
+        { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'sunny' }, { type: 'tool_result', tool_use_id: 't2', content: 'down', is_error: true }] },
+      ],
+    });
+    const call = (id: string, name: string) => ({ id, type: 'function', function: { name, arguments: '{}' } });
+    expect(r.messages).toEqual([
+      { role: 'system', content: 'S' },
+      { role: 'user', content: [{ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AAA' } }, { type: 'text', text: 'hi' }] },
+      { role: 'assistant', content: null, tool_calls: [call('t1', 'get_weather'), call('t2', 'game_status')] },
+      { role: 'tool', tool_call_id: 't1', content: 'sunny' },
+      { role: 'tool', tool_call_id: 't2', content: 'Error: down' },
+    ]);
+  });
+
+  it('maps answers, tool calls, cut-offs and refusals back', () => {
+    const reply = (finish_reason: string, message: object) => toMessage({ id: 'c', choices: [{ finish_reason, message: { content: null, ...message } }] }, 'm');
+    expect(reply('stop', { content: 'ok' })).toMatchObject({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] });
+    expect(reply('tool_calls', { tool_calls: [{ id: 'a', type: 'function', function: { name: 'x', arguments: '{"n":1}' } }] })).toMatchObject({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'a', name: 'x', input: { n: 1 } }] });
+    expect(reply('length', { content: '{"a' }).stop_reason).toBe('max_tokens');
+    expect(reply('stop', { refusal: 'no' }).stop_reason).toBe('refusal');
+  });
+});
 
 describe('AI helpers', () => {
   it('points explore loops at unexplored ground and drops', () => {

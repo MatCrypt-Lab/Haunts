@@ -43,7 +43,7 @@ If you turn on Memory backup, your phone encrypts the timeline with a recovery c
 
 ## The AI companion
 
-Ask, the walking guide, quests, the crew coach and paper, card captions, the journal and Wrapped use Claude, an AI model made by Anthropic. To answer you we send Anthropic your question, any photo you attach, your local time and the map block you are in (about 60 metres), plus game data such as your scores. Your private timeline is never sent in full: when a question needs it, your phone asks you first and then sends only a short summary, such as whether you have been to a few places or how many times you went somewhere this month. The journal and Wrapped send the stop names and times for that day or month, only when you tap the button.
+Ask, the walking guide, quests, the crew coach and paper, card captions, the journal and Wrapped use Kimi, an AI model made by Moonshot AI and hosted on Amazon Bedrock (AWS). To answer you we send Amazon Bedrock your question, any photo you attach, your local time and the map block you are in (about 60 metres), plus game data such as your scores. Your private timeline is never sent in full: when a question needs it, your phone asks you first and then sends only a short summary, such as whether you have been to a few places or how many times you went somewhere this month. The journal and Wrapped send the stop names and times for that day or month, only when you tap the button.
 
 We do not store your conversations. Short AI texts that are not private, such as stories about a street, quests and crew news, are kept for up to a few days so they load quickly, and are deleted with your account. To find places, routes and weather we query OpenStreetMap services (Overpass, Nominatim, Photon, OSRM) and Open-Meteo with a map block or a place you asked about, never with your identity.
 
@@ -55,7 +55,7 @@ You can turn the AI's access to your memory on or off in Me, AI, at any time.
 - **Your crew:** your weekly block count, your total, and the combined crew map. The crew map excludes today and shows no dates or times.
 - **Challenge teammates:** your username and score in that challenge.
 - **People who explore a block where you left a drop:** the drop's title and note. Your name is not shown on community drops.
-- **Service providers:** our hosting provider [name, region], database provider [name, region], email provider Resend, and Anthropic for the AI features, only to run the service.
+- **Service providers:** our hosting provider [name, region], database provider [name, region], email provider Resend, and Amazon Web Services (Amazon Bedrock) for the AI features, only to run the service.
 
 ## How long we keep data
 

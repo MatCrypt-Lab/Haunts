@@ -33,7 +33,7 @@ const VOICE = 'You write for Haunts, a Bengaluru city-exploration app for people
 // ---------------------------------------------------------------- cache
 
 async function cacheGet<T>(db: Queryable, key: string, maxAgeMs: number): Promise<T | null> {
-  const r = await db.query<{ value: T }>(`SELECT value FROM ai_cache WHERE key = $1 AND created_at > now() - ($2 || ' milliseconds')::interval`, [key, maxAgeMs]);
+  const r = await db.query<{ value: T }>(`SELECT value FROM ai_cache WHERE key = $1 AND created_at > now() - make_interval(secs => $2)`, [key, maxAgeMs / 1000]);
   return r.rows[0]?.value ?? null;
 }
 

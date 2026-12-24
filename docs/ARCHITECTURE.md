@@ -88,6 +88,7 @@ An agent built on Claude, with tools split between the server and the phone so i
 |---|---|
 | Agent loop, tools, signed conversation state | `server/src/ai/agent.ts` |
 | Claude client (model, effort, refusal fallback, prompt caching) | `server/src/ai/claude.ts` |
+| Adapter for OpenAI-compatible APIs, used when `OPENAI_API_KEY` is set | `server/src/ai/openai.ts` |
 | Places (Overpass, then Nominatim; Photon for names), walking routes (OSRM), weather (Open-Meteo) | `server/src/ai/geo.ts` |
 | Explore-walk planner | `server/src/ai/walks.ts` |
 | Block stories, daily quests, crew coach and paper, card captions, journal, Wrapped, drop moderation | `server/src/ai/features.ts` |
