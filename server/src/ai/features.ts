@@ -252,7 +252,8 @@ export async function cardCaption(ai: AiModel, db: Db, ctx: UserContext): Promis
 Facts: ${JSON.stringify({
         blocksThisWeek: stats.weekCellDays,
         streakDays: stats.streakDays,
-        cityExploredPct: stats.city?.pct ?? 0,
+        // With its unit: a bare 0.02 was read as 2%.
+        cityExplored: `${stats.city?.pct ?? 0}%`,
         topNeighbourhood: stats.neighbourhoods[0]?.name ?? null,
         crew: t?.myCrew ? { name: t.myCrew.name, rank: t.myCrew.rank, owned: t.myCrew.owned } : null,
       })}`,

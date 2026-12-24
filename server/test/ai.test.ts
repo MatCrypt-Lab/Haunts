@@ -122,6 +122,14 @@ describe('AI companion', () => {
 // ---------------------------------------------------------------- moderation and quests
 
 describe('AI features', () => {
+  it('gives the caption writer the explored share with its unit', async () => {
+    const u = await newUser(h.app, 'asha');
+    await postVisits(h.app, u.token, cellsNear(KORAMANGALA, 14).map((c) => ({ cell: c, day: '2026-10-14' })));
+    queue.push({ stop: 'end_turn', content: [json({ caption: 'Out early.' })] });
+    expect((await h.app.inject({ method: 'GET', url: '/ai/card-caption', headers: bearer(u.token) })).statusCode).toBe(200);
+    expect(requests[0]!.messages[0]!.content).toContain('"cityExplored":"0.02%"');
+  });
+
   it('writes a block story once and serves it from the cache', async () => {
     const u = await newUser(h.app, 'asha');
     queue.push({ stop: 'end_turn', content: [json({ title: 'Coffee corner', text: 'Third Wave is on your left.' })] });

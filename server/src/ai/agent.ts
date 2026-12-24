@@ -212,8 +212,8 @@ async function runServerTool(d: AgentDeps, s: AgentState, name: string, input: R
         week_score: stats.weekCellDays,
         streak_days: stats.streakDays,
         total_blocks: stats.totalCells,
-        city_explored_pct: stats.city?.pct ?? 0,
-        top_neighbourhoods: stats.neighbourhoods.slice(0, 5).map((n) => ({ name: n.name, explored_pct: n.pct })),
+        city_explored: `${stats.city?.pct ?? 0}%`,
+        top_neighbourhoods: stats.neighbourhoods.slice(0, 5).map((n) => ({ name: n.name, explored: `${n.pct}%` })),
         my_crew: territory.myCrew ? { name: territory.myCrew.name, rank: territory.myCrew.rank, owned: territory.myCrew.owned, score: territory.myCrew.score } : null,
         current_neighbourhood: hereNb
           ? { name: hereNb.name, owner: hereNb.owner?.name ?? null, owner_score: hereNb.owner?.score ?? 0, my_crew_score: hereNb.myCrewScore }
