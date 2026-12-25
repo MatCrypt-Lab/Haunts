@@ -20,3 +20,20 @@ index 1634369..7392baa 100644
                  reject: promise.legacyRejecter
              )
          }
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/ios/MicrophonePermissionRequester.swift b/node_modules/@speechmatics/expo-two-way-audio/ios/MicrophonePermissionRequester.swift
+index fb81f46..2d567d6 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/ios/MicrophonePermissionRequester.swift
++++ b/node_modules/@speechmatics/expo-two-way-audio/ios/MicrophonePermissionRequester.swift
+@@ -15,11 +15,7 @@ class MicrophonePermissionRequester: NSObject, EXPermissionsRequester {
+     var status: EXPermissionStatus
+ 
+     guard (Bundle.main.infoDictionary?["NSMicrophoneUsageDescription"]) != nil else {
+-      EXFatal(EXErrorWithMessage("""
+-        This app is missing NSMicrophoneUsageDescription, so audio services will fail.
+-        Add one of these keys to your bundle's Info.plist.
+-      """))
+-      return ["status": EXPermissionStatusDenied]
++      return ["status": EXPermissionStatusDenied.rawValue]
+     }
+ 
+     switch systemStatus {
