@@ -26,6 +26,8 @@ export type AppDeps = {
   ai?: AiModel | null;
   /** HTTP client for OpenStreetMap and weather. Tests inject a fake. */
   fetch?: Fetcher;
+  /** Deepgram's Voice Agent address. Tests point it at a fake. */
+  callUrl?: string;
   /** Injectable clock for tests. */
   now?: () => Date;
 };
@@ -36,6 +38,7 @@ export type AppContext = {
   mailer: Mailer;
   ai: AiModel | null;
   fetch: Fetcher;
+  callUrl: string;
   now: () => Date;
   requireUser: (req: FastifyRequest) => string;
   requireAdmin: (req: FastifyRequest) => void;
@@ -105,6 +108,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     mailer: deps.mailer ?? createMailer(config, app.log),
     ai: deps.ai === undefined ? createAiModel(config) : deps.ai,
     fetch: deps.fetch ?? fetch,
+    callUrl: deps.callUrl ?? 'wss://agent.deepgram.com/v1/agent/converse',
     now: deps.now ?? (() => new Date()),
     requireUser: (req) => {
       if (!req.userId) throw unauthorized();

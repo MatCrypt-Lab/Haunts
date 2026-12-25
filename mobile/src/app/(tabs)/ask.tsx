@@ -9,11 +9,14 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import type { AiPhoneCall, AiPlace, AiRoute, AiTurn } from '@unfog/core';
+import { useCallsEnabled } from '@/components/ai-cards';
+import { CallScreen } from '@/components/call-screen';
 import { Button, Card, Progress, Row, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 import { aiApi, addToWishlist, currentCell, getAiSettings, localTimeIso, setAiSettings, showOnMap } from '@/lib/ai';
 import { runPhoneTool } from '@/lib/ai-memory';
 import { ApiError, errorMessage } from '@/lib/api';
+import type { CallEnd, CallLine } from '@/lib/call';
 import { kvGet, kvSet } from '@/lib/local-db';
 
 type Item =
@@ -41,6 +44,11 @@ export default function AskScreen() {
   const [consent, setConsent] = useState<{ calls: AiPhoneCall[]; resolve: (ok: boolean) => void } | null>(null);
   const [listening, setListening] = useState(false);
   const [speak, setSpeak] = useState(false);
+  const [onCall, setOnCall] = useState(false);
+  const callsEnabled = useCallsEnabled();
+  /** True while the recogniser may write into the box. */
+  const dictating = useRef(false);
+  const [sentCount, setSentCount] = useState(0);
   const scroll = useRef<ScrollView>(null);
   const quests = useQuery({ queryKey: ['ai', 'quests'], queryFn: aiApi.quests, staleTime: 5 * 60_000, retry: false });
 
@@ -96,10 +104,23 @@ export default function AskScreen() {
     return { turn, shared };
   };
 
+  /**
+   * Words can still arrive after sending: from the recogniser, or from the keyboard's own
+   * dictation. The first is stopped and the second is left behind with the old text box.
+   */
+  const clearInput = () => {
+    if (dictating.current) {
+      dictating.current = false;
+      ExpoSpeechRecognitionModule.abort();
+    }
+    setInput('');
+    setSentCount((n) => n + 1);
+  };
+
   const send = async (text: string, image?: { uri: string; data: string }) => {
     const message = text.trim();
     if ((!message && !image) || busy) return;
-    setInput('');
+    clearInput();
     const userItem: Item = { kind: 'user', text: message || 'What is this?', imageUri: image?.uri };
     append(userItem);
     setBusy('Thinking…');
@@ -149,6 +170,7 @@ export default function AskScreen() {
   };
 
   useSpeechRecognitionEvent('result', (e) => {
+    if (!dictating.current) return;
     const t = e.results[0]?.transcript ?? '';
     setInput(t);
     if (e.isFinal && t) void send(t);
@@ -164,6 +186,7 @@ export default function AskScreen() {
     const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!perm.granted) return;
     setListening(true);
+    dictating.current = true;
     ExpoSpeechRecognitionModule.start({ lang: 'en-IN', interimResults: true });
   };
 
@@ -172,6 +195,40 @@ export default function AskScreen() {
     setSpeak(next);
     if (!next) void Speech.stop();
     await setAiSettings({ speakReplies: next });
+  };
+
+  const openCall = () => {
+    if (listening) ExpoSpeechRecognitionModule.abort();
+    dictating.current = false;
+    setOnCall(true);
+  };
+
+  /** What was said joins the chat, with its places and routes. */
+  const closeCall = (lines: CallLine[], end: CallEnd) => {
+    setOnCall(false);
+    const nextState = end.state ?? state;
+    setState(nextState);
+    if (!lines.some((l) => l.role === 'user')) return;
+    const said = lines.map((l): Item =>
+      l.role === 'user'
+        ? { kind: 'user', text: l.text }
+        : {
+            kind: 'ai',
+            shared: l.shared,
+            turn: {
+              reply: { message: l.text, placeIds: l.places.map((p) => p.id), routeIds: l.routes.map((r) => r.id), itinerary: [], suggestions: [] },
+              places: l.places,
+              routes: l.routes,
+              pending: [],
+              state: '',
+            },
+          },
+    );
+    setItems((cur) => {
+      const next = [...cur, ...said];
+      persist(next, nextState);
+      return next;
+    });
   };
 
   const reset = () => {
@@ -188,6 +245,7 @@ export default function AskScreen() {
             <T variant="title">Ask Haunts</T>
             <T variant="small" muted>Your city, your memory, your crew.</T>
           </View>
+          {callsEnabled ? <IconButton name="call" label="Start a live voice call" onPress={openCall} disabled={!!busy} active /> : null}
           <IconButton name={speak ? 'volume-high' : 'volume-mute'} label={speak ? 'Stop reading replies aloud' : 'Read replies aloud'} onPress={toggleSpeak} />
           {items.length ? <IconButton name="add-circle-outline" label="New conversation" onPress={reset} /> : null}
         </Row>
@@ -253,6 +311,7 @@ export default function AskScreen() {
         <Row style={styles.composer}>
           <IconButton name="camera-outline" label="Take a photo to ask about" onPress={() => void takePhoto(false)} onLongPress={() => void takePhoto(true)} />
           <TextInput
+            key={sentCount}
             value={input}
             onChangeText={setInput}
             placeholder={listening ? 'Listening…' : 'Ask anything about your city'}
@@ -265,6 +324,7 @@ export default function AskScreen() {
           <IconButton name="arrow-up-circle" label="Send" onPress={() => void send(input)} disabled={!input.trim() || !!busy} active />
         </Row>
       </KeyboardAvoidingView>
+      {onCall ? <CallScreen state={state} onClose={closeCall} /> : null}
     </SafeAreaView>
   );
 }

@@ -25,6 +25,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // A voice call keeps going with the screen locked.
+      UIBackgroundModes: ['audio'],
     },
   },
   android: {
@@ -40,7 +42,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // first background update.
     permissions: ['android.permission.RECEIVE_BOOT_COMPLETED'],
     // Only what the app uses. expo-location adds the location and foreground-service permissions.
-    // The microphone is used only while the user holds Ask's voice button.
+    // The microphone is used only for Ask's voice button and live calls.
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
@@ -80,7 +82,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-speech-recognition',
       {
-        microphonePermission: 'Ask Haunts AI questions by voice.',
+        microphonePermission: 'Talk to Haunts AI, by voice question or live call.',
         speechRecognitionPermission: 'Turn what you say into a question for Haunts AI.',
         androidSpeechServicePackages: ['com.google.android.googlequicksearchbox'],
       },

@@ -112,7 +112,7 @@ describe('AI companion', () => {
     const u = await newUser(off.app, 'asha');
     const r = await off.app.inject({ method: 'POST', url: '/ai/chat', headers: bearer(u.token), payload: { message: 'hi', localTime } });
     expect(r.statusCode).toBe(503);
-    expect((await off.app.inject({ method: 'GET', url: '/ai/status', headers: bearer(u.token) })).json()).toEqual({ enabled: false, model: null });
+    expect((await off.app.inject({ method: 'GET', url: '/ai/status', headers: bearer(u.token) })).json()).toEqual({ enabled: false, model: null, calls: false });
     await off.app.close();
     await off.db.end();
     h = await createHarness({ ai, fetch: fakeFetch }); // the schema was recreated

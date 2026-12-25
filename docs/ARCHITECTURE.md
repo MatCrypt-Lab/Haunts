@@ -93,11 +93,13 @@ An agent built on Claude, with tools split between the server and the phone so i
 | Explore-walk planner | `server/src/ai/walks.ts` |
 | Block stories, daily quests, crew coach and paper, card captions, journal, Wrapped, drop moderation | `server/src/ai/features.ts` |
 | Routes | `server/src/ai/routes.ts` |
+| Live voice calls: relay between the phone and Deepgram's Voice Agent | `server/src/ai/call.ts` |
+| Live voice calls on the phone: audio, call screen | `mobile/src/lib/call.ts`, `mobile/src/components/call-screen.tsx` |
 | Phone-side tools, answered from the local memory | `mobile/src/lib/ai-memory.ts` |
 | Voice walking guide and smart nudges | `mobile/src/lib/ai-ambient.ts` |
 | Screens | `mobile/src/app/(tabs)/ask.tsx`, `mobile/src/components/ai-cards.tsx`, AI layers in `(tabs)/index.tsx` |
 | Shared types and request bodies | `packages/core/src/ai.ts` |
-| Tests (fake model, fake network) | `server/test/ai.test.ts` |
+| Tests (fake model, fake network, fake voice agent) | `server/test/ai.test.ts`, `server/test/call.test.ts` |
 
 How a question is answered:
 
@@ -107,6 +109,15 @@ How a question is answered:
 4. The answer is JSON: a message, place and route ids to draw on the map, an itinerary for plans, and follow-up suggestions.
 
 The server stores no conversations. The full state, including Claude's messages, travels with the phone between turns, signed with HMAC-SHA256, bound to the user and expiring after 6 hours. Cached AI output (`ai_cache`) holds only game data and public place data, and rows tied to a user or crew are deleted with them.
+
+Live voice calls (`/ai/call`, a WebSocket) use the same tools and conversation state:
+
+1. The phone streams 16 kHz PCM from the microphone to our server, which relays it to Deepgram's Voice Agent. That one service hears the user (Flux), thinks (Claude Haiku 5.5) and speaks (Aura). The Deepgram key never leaves the server, and calls are opted out of model training.
+2. Server tools run on the server. Phone tools are sent to the phone and follow the same memory permission. If a lookup is slow the server says "One moment" so the line is never silent.
+3. The phone plays speech a quarter of a second ahead and holds the rest, so an interruption is heard at once.
+4. The call starts from the chat's conversation and hands the updated one back, so typing afterwards carries on. The transcript stays on the phone.
+
+A call lasts at most 10 minutes, with 30 minutes a day per account and one call at a time. On Android a call pauses while the app is in the background; on iPhone it continues with the screen locked.
 
 Other AI features: a spoken story when the user walks into a never-explored block (cached per block for everyone); three daily quests with live progress; a crew coach and a weekly crew paper from real scores; a caption on the Story card; drop moderation before strangers see a drop (fails open, so reports still protect people if the AI is down); and an admin endpoint that drafts brand quest ideas. The journal and monthly Wrapped send the day's or month's stop names and totals only when the user taps the button, and the result is kept only on the phone.
 

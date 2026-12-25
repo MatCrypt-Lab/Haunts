@@ -19,7 +19,7 @@ export const clock = {
 
 export type Harness = { app: FastifyInstance; db: Db };
 
-export async function createHarness(opts: { rateLimit?: boolean; ai?: AiModel | null; fetch?: Fetcher } = {}): Promise<Harness> {
+export async function createHarness(opts: { rateLimit?: boolean; ai?: AiModel | null; fetch?: Fetcher; callUrl?: string } = {}): Promise<Harness> {
   const db = createPool(TEST_DATABASE_URL, false);
   await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   await migrate(db);
@@ -30,12 +30,14 @@ export async function createHarness(opts: { rateLimit?: boolean; ai?: AiModel | 
     ADMIN_API_KEY: ADMIN_KEY,
     REVIEW_LOGIN_EMAIL: 'review@unfog.app',
     REVIEW_LOGIN_CODE: '424242',
+    DEEPGRAM_API_KEY: opts.callUrl ? 'test-key' : '',
     RATE_LIMIT: opts.rateLimit ? 'true' : 'false',
   });
   const sent: { email: string; code: string }[] = [];
   const app = await buildApp({
     config,
     db,
+    callUrl: opts.callUrl,
     now: () => clock.value,
     ai: opts.ai ?? null,
     // Tests never reach the real map services.

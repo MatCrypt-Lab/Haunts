@@ -15,6 +15,7 @@ import type { AppContext } from '../app';
 import { parse } from '../errors';
 import { loadContext } from '../services/context';
 import { chat, continueWithResults, newState, openState, type AgentDeps } from './agent';
+import { registerCallRoute } from './call';
 import { aiUnavailable, type AiModel } from './claude';
 import { blockStory, cardCaption, crewCoach, crewPaper, dailyQuests, questIdeas, writeJournal, writeWrapped } from './features';
 import { weatherAt } from './geo';
@@ -39,8 +40,10 @@ export async function registerAiRoutes(app: FastifyInstance, c: AppContext): Pro
 
   app.get('/ai/status', async (req): Promise<AiStatus> => {
     c.requireUser(req);
-    return { enabled: c.ai !== null, model: c.ai?.model ?? null };
+    return { enabled: c.ai !== null, model: c.ai?.model ?? null, calls: c.config.deepgramApiKey !== null };
   });
+
+  await registerCallRoute(app, c);
 
   // ---------- Companion ----------
   app.post('/ai/chat', { bodyLimit: BIG_BODY, ...perMinute(10) }, async (req) => {

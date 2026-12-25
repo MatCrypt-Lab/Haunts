@@ -59,7 +59,8 @@ export type AiTurn = {
   state: string;
 };
 
-export type AiStatus = { enabled: boolean; model: string | null };
+/** `calls`: live voice calls are set up on this server. */
+export type AiStatus = { enabled: boolean; model: string | null; calls?: boolean };
 
 export type AiStory = { cell: string; title: string; text: string };
 
@@ -116,6 +117,62 @@ export const aiToolResultsBody = z.object({
     .max(10),
 });
 export type AiToolResultsBody = z.infer<typeof aiToolResultsBody>;
+
+// ---------------------------------------------------------------- live voice call
+
+/** 16-bit mono PCM, both ways, as binary WebSocket messages. */
+export const CALL_SAMPLE_RATE = 16_000;
+
+/** What the phone sends as text during a call. `start` comes first, once. */
+export const aiCallMessage = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('start'), cell: cellSchema.optional(), localTime: localTimeSchema, state: z.string().max(6_000_000).optional() }),
+  z.object({ type: z.literal('tool-result'), id: z.string().max(100), output: z.string().max(12_000) }),
+  z.object({ type: z.literal('end') }),
+]);
+export type AiCallMessage = z.infer<typeof aiCallMessage>;
+
+/** What the server sends as text during a call. */
+export type AiCallEvent =
+  | { type: 'ready' }
+  | { type: 'said'; role: 'user' | 'assistant'; text: string; places: AiPlace[]; routes: AiRoute[] }
+  /** The user started talking: stop playing at once. */
+  | { type: 'interrupt' }
+  | { type: 'tool'; call: AiPhoneCall }
+  /** The call is over. `state` carries the conversation back to the chat. */
+  | { type: 'ended'; reason: string | null; state: string | null };
+
+/** Speech given to the speaker ahead of time. The rest waits here, where an interruption can drop it. */
+const LEAD_MS = 250;
+
+/** Speech waiting to be played. Audio already handed to the speaker cannot be taken back. */
+export class SpeechQueue {
+  private waiting: Uint8Array[] = [];
+  private busyUntil = 0;
+
+  push(chunk: Uint8Array): void {
+    this.waiting.push(chunk);
+  }
+
+  /** The user interrupted. */
+  clear(): void {
+    this.waiting = [];
+  }
+
+  /** The chunks to hand to the speaker now. Call it often. */
+  take(now: number): Uint8Array[] {
+    const out: Uint8Array[] = [];
+    while (this.waiting.length && this.busyUntil - now < LEAD_MS) {
+      const chunk = this.waiting.shift()!;
+      this.busyUntil = Math.max(this.busyUntil, now) + (chunk.byteLength / 2 / CALL_SAMPLE_RATE) * 1000;
+      out.push(chunk);
+    }
+    return out;
+  }
+
+  speaking(now: number): boolean {
+    return this.waiting.length > 0 || this.busyUntil > now;
+  }
+}
 
 export const aiCellQuery = z.object({ cell: cellSchema });
 

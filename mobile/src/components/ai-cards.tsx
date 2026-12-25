@@ -14,7 +14,9 @@ import { kvGetJson, kvSetJson } from '@/lib/local-db';
 import type { StayView } from '@/lib/memory';
 import { Button, Card, Row, Section, T } from './ui';
 
-export const useAiEnabled = () => useQuery({ queryKey: ['ai', 'status'], queryFn: aiApi.status, staleTime: 30 * 60_000 }).data?.enabled ?? false;
+const useAiStatus = () => useQuery({ queryKey: ['ai', 'status'], queryFn: aiApi.status, staleTime: 30 * 60_000 }).data;
+export const useAiEnabled = () => useAiStatus()?.enabled ?? false;
+export const useCallsEnabled = () => useAiStatus()?.calls ?? false;
 
 function AiLabel({ text }: { text: string }) {
   return (

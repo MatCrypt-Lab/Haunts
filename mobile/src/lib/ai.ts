@@ -62,13 +62,15 @@ export async function currentCell(): Promise<string | undefined> {
 export type AiSettings = {
   /** null: ask the first time the companion needs the memory. */
   memoryConsent: boolean | null;
+  /** The user has read what happens to their voice in a live call. */
+  callExplained: boolean;
   speakReplies: boolean;
   voiceGuide: boolean;
   nudges: boolean;
 };
 
 const SETTINGS_KEY = 'ai_settings';
-const DEFAULTS: AiSettings = { memoryConsent: null, speakReplies: false, voiceGuide: false, nudges: false };
+const DEFAULTS: AiSettings = { memoryConsent: null, callExplained: false, speakReplies: false, voiceGuide: false, nudges: false };
 
 export async function getAiSettings(): Promise<AiSettings> {
   try {

@@ -26,8 +26,11 @@ Last updated: [date]
 | Drops you leave (title, note, block) | To show them to people who explore that block | You |
 
 | Questions you ask the AI companion, and photos you choose to send it | To answer you | You |
+| Your voice, only while a live voice call is open | To hold the conversation. Not recorded by us | You |
 
 We do **not** collect your contacts, your photo library, recordings, or advertising identifiers, and we do not sell personal data. Photos are only sent when you take or pick one to ask about. Voice questions are turned into text by your phone's speech service (Google on most Android phones, Apple on iPhone) and only the text is sent to us.
+
+A live voice call is different: while a call is open, the sound from your microphone is streamed through our server to our voice provider, Deepgram, to understand you and speak the answers. We do not record calls. The app explains this before your first call.
 
 ## Location
 
@@ -45,6 +48,8 @@ If you turn on Memory backup, your phone encrypts the timeline with a recovery c
 
 Ask, the walking guide, quests, the crew coach and paper, card captions, the journal and Wrapped use Kimi, an AI model made by Moonshot AI and hosted on Amazon Bedrock (AWS). To answer you we send Amazon Bedrock your question, any photo you attach, your local time and the map block you are in (about 60 metres), plus game data such as your scores. Your private timeline is never sent in full: when a question needs it, your phone asks you first and then sends only a short summary, such as whether you have been to a few places or how many times you went somewhere this month. The journal and Wrapped send the stop names and times for that day or month, only when you tap the button.
 
+Live voice calls use Deepgram, which turns your voice into text, answers with Claude, an AI model made by Anthropic, and speaks the reply. It receives the sound of the call, the recent chat, your local time and map block, and the same short summaries from your phone if you allowed them. We ask Deepgram not to use calls to train its models.
+
 We do not store your conversations. Short AI texts that are not private, such as stories about a street, quests and crew news, are kept for up to a few days so they load quickly, and are deleted with your account. To find places, routes and weather we query OpenStreetMap services (Overpass, Nominatim, Photon, OSRM) and Open-Meteo with a map block or a place you asked about, never with your identity.
 
 You can turn the AI's access to your memory on or off in Me, AI, at any time.
@@ -55,7 +60,7 @@ You can turn the AI's access to your memory on or off in Me, AI, at any time.
 - **Your crew:** your weekly block count, your total, and the combined crew map. The crew map excludes today and shows no dates or times.
 - **Challenge teammates:** your username and score in that challenge.
 - **People who explore a block where you left a drop:** the drop's title and note. Your name is not shown on community drops.
-- **Service providers:** our hosting provider [name, region], database provider [name, region], email provider Resend, and Amazon Web Services (Amazon Bedrock) for the AI features, only to run the service.
+- **Service providers:** our hosting provider [name, region], database provider [name, region], email provider Resend, and Amazon Web Services (Amazon Bedrock) for the AI features, and Deepgram for live voice calls, only to run the service.
 
 ## How long we keep data
 

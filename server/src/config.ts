@@ -26,6 +26,8 @@ export type Config = {
   openaiBaseUrl: string;
   aiModel: string;
   aiEffort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+  /** Live voice calls run on Deepgram's Voice Agent. Null turns them off. */
+  deepgramApiKey: string | null;
   /** Signs the conversation state the phone holds, so it cannot be edited between turns. */
   aiStateSecret: string;
 };
@@ -62,11 +64,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const anthropicApiKey = env.ANTHROPIC_API_KEY || null;
   const openaiApiKey = env.OPENAI_API_KEY || null;
+  const deepgramApiKey = env.DEEPGRAM_API_KEY || null;
   const aiEffort = (env.AI_EFFORT ?? 'high') as Config['aiEffort'];
   if (!['low', 'medium', 'high', 'xhigh', 'max'].includes(aiEffort)) throw new Error('AI_EFFORT must be low, medium, high, xhigh or max');
   // Outside production a per-process secret is fine: open conversations just restart after a reboot.
   const aiStateSecret = env.AI_STATE_SECRET ?? (isProd ? '' : randomBytes(32).toString('hex'));
-  if (isProd && (anthropicApiKey || openaiApiKey) && aiStateSecret.length < 32) throw new Error('AI_STATE_SECRET must be at least 32 characters in production');
+  if (isProd && (anthropicApiKey || openaiApiKey || deepgramApiKey) && aiStateSecret.length < 32) throw new Error('AI_STATE_SECRET must be at least 32 characters in production');
 
   return {
     nodeEnv,
@@ -89,6 +92,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     openaiBaseUrl: (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
     aiModel: env.AI_MODEL ?? (openaiApiKey ? 'gpt-5.4-mini' : 'claude-opus-5-5'),
     aiEffort,
+    deepgramApiKey,
     aiStateSecret,
   };
 }

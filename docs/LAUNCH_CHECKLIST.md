@@ -47,7 +47,7 @@ Background location gets a separate review. Expect one or two rounds.
   - Email address: collected, not shared, purpose "Account management".
   - Photos: collected only when the user sends one to Ask, shared with the AI provider (Amazon Bedrock) as a service provider, optional, purpose "App functionality".
   - Messages ("Other in-app messages"): questions to Ask, processed by the AI provider (Amazon Bedrock) as a service provider, not stored, optional.
-  - Audio: none collected; speech is turned into text on the device.
+  - Audio ("Voice or sound recordings"): only during a live voice call, streamed to Deepgram as a service provider, not stored by us, optional, purpose "App functionality". Voice questions outside a call are turned into text on the device.
   - User IDs: collected, purpose "App functionality".
   - Data encrypted in transit: yes. Users can request deletion: yes, in-app.
 - [ ] Account deletion URL: Play asks for a web page explaining how to delete. Point it at a page that says "Me, then Delete account", plus a support email for people who no longer have the app.
@@ -57,8 +57,8 @@ Background location gets a separate review. Expect one or two rounds.
 ## 5. Apple App Store
 
 - [ ] Build: `npx eas-cli@latest build -p ios --profile production`, then `npx eas-cli@latest submit -p ios`.
-- [ ] **App Review notes:** "Haunts reveals a map of places the user visits. Background location ('Always') keeps the map filling in while the phone is in a pocket. Users can pause tracking in Me, add private zones that are never recorded, and delete their account in-app. Test login: email `<REVIEW_LOGIN_EMAIL>`, code `<REVIEW_LOGIN_CODE>`. The code field accepts it without an email being sent."
-- [ ] Privacy nutrition label: Location (coarse) linked to the user for app functionality; Email linked to the user for account management. No tracking across other companies' apps.
+- [ ] **App Review notes:** "Haunts reveals a map of places the user visits. Background location ('Always') keeps the map filling in while the phone is in a pocket. Users can pause tracking in Me, add private zones that are never recorded, and delete their account in-app. The audio background mode keeps a live voice call (Ask, phone button) going when the screen locks. Test login: email `<REVIEW_LOGIN_EMAIL>`, code `<REVIEW_LOGIN_CODE>`. The code field accepts it without an email being sent."
+- [ ] Privacy nutrition label: Location (coarse) linked to the user for app functionality; Email linked to the user for account management; Audio Data for app functionality (live voice calls). No tracking across other companies' apps.
 - [ ] Screenshots for 6.7-inch and 6.1-inch iPhones: the map, the crew, and the story card.
 - [ ] Age rating: user-generated content, with reporting available.
 

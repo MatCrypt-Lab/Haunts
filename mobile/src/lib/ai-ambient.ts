@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import * as Speech from 'expo-speech';
 import { deviceDayKey, haversineMeters, latLngToCell, type LastFix } from '@unfog/core';
 import { aiApi, getAiSettings, listWishlist } from './ai';
+import { isOnCall } from './call';
 import { on } from './events';
 import { getDb, kvGet, kvGetJson, kvSet } from './local-db';
 
@@ -88,7 +89,7 @@ export function useVoiceGuide(): void {
     let busy = false;
     return on('cells', () => {
       void (async () => {
-        if (busy || !(await getAiSettings()).voiceGuide) return;
+        if (busy || isOnCall() || !(await getAiSettings()).voiceGuide) return;
         const last = await kvGetJson<LastFix>('last_fix');
         // 'cells' also fires after a server sync; only speak for a fresh fix.
         if (!last || Date.now() - last.t > 2 * 60_000) return;
@@ -97,7 +98,8 @@ export function useVoiceGuide(): void {
         busy = true;
         try {
           const story = await aiApi.story(cell);
-          Speech.speak(`${story.title}. ${story.text}`, { language: 'en-IN' });
+          // A call may have started while the story was being written.
+          if (!isOnCall()) Speech.speak(`${story.title}. ${story.text}`, { language: 'en-IN' });
         } catch {
           // Quietly skip; the next new block will try again.
         } finally {

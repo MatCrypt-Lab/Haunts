@@ -75,7 +75,7 @@ export function openState(secret: string, token: string, userId: string, now = D
 
 // ---------------------------------------------------------------- prompt and tools
 
-const SYSTEM = `You are the AI companion inside Haunts, a Bengaluru city app. Haunts has two halves:
+const BASE = `You are the AI companion inside Haunts, a Bengaluru city app. Haunts has two halves:
 - Memory: the phone privately records where the user stops and for how long. It never leaves the phone.
 - The game: the city map starts black and fills in hex blocks (about 60 m wide) as the user walks. Crews of friends compete for neighbourhoods each week, and drops are hidden in blocks for whoever walks into them.
 
@@ -88,7 +88,9 @@ How to work:
 - Tools whose description says "runs on the user's phone" read private memory. The phone asks the user for permission and may decline; if it does, carry on without it and do not ask again in this conversation. Ask only for what the question needs.
 - For "what is this" photos: describe what you see, then use search_places with a short query (a name or shop sign) to match a real place nearby when that helps.
 - For outings, use get_weather and opening hours, keep walking legs realistic, and build an itinerary.
-- Money is in rupees (₹). Distances in metres or km. Times in 12-hour format.
+- Money is in rupees (₹). Distances in metres or km. Times in 12-hour format.`;
+
+const SYSTEM = `${BASE}
 
 Your final answer is JSON:
 - message: what you say to the user. Warm, direct, under 120 words, no markdown headings. Mention place names exactly as the tools gave them.
@@ -96,6 +98,16 @@ Your final answer is JSON:
 - route_ids: ids of routes to draw, from walking_route or plan_explore_walk.
 - itinerary: for plans only, otherwise empty. Each stop has a time like "7:30 PM", a place_id (or "" for a non-place step), a short title and a note.
 - suggestions: up to 3 short follow-ups the user might tap next, written as the user would say them.`;
+
+/** The same companion on a live voice call. */
+export const CALL_PROMPT = `${BASE}
+
+You are on a live voice call. Everything you write is spoken aloud:
+- Talk like a friend on the phone: one or two short sentences, then let them speak. No lists, markdown, emojis, symbols, links or ids.
+- Before a tool that takes a moment, say a few words such as "Let me check".
+- Offer at most three places, by name and rough distance. The places and routes you name also appear in the chat after the call, so do not read out addresses or directions.
+- You hear the user through speech recognition. If something sounds odd, ask instead of guessing.
+- Photos cannot be sent during a call.`;
 
 const categories = Object.keys(PLACE_CATEGORIES);
 
@@ -147,14 +159,15 @@ const FINAL_FORMAT = {
 
 // ---------------------------------------------------------------- server tools
 
-export type AgentDeps = { ai: AiModel; db: Db; fetch: Fetcher; ctx: UserContext; secret: string };
+export type ToolDeps = { db: Db; fetch: Fetcher; ctx: UserContext; secret: string };
+export type AgentDeps = ToolDeps & { ai: AiModel };
 
 function need<T>(v: T | null, what: string): T {
   if (v === null) throw new Error(`${what} is unknown. Ask the user to turn on location for Haunts.`);
   return v;
 }
 
-async function runServerTool(d: AgentDeps, s: AgentState, name: string, input: Record<string, unknown>): Promise<unknown> {
+export async function runServerTool(d: ToolDeps, s: AgentState, name: string, input: Record<string, unknown>): Promise<unknown> {
   switch (name) {
     case 'search_places': {
       const category = input.category && categories.includes(String(input.category)) ? (String(input.category) as PlaceCategory) : undefined;
@@ -228,7 +241,7 @@ async function runServerTool(d: AgentDeps, s: AgentState, name: string, input: R
 }
 
 /** What the phone receives for a phone tool: place ids become coordinates the phone can match. */
-function phoneInput(s: AgentState, name: PhoneToolName, input: Record<string, unknown>): Record<string, unknown> {
+export function phoneInput(s: AgentState, name: PhoneToolName, input: Record<string, unknown>): Record<string, unknown> {
   if (name !== 'check_visited') return input;
   const places = ((input.place_ids as string[]) ?? [])
     .slice(0, 20)
@@ -242,11 +255,11 @@ function phoneInput(s: AgentState, name: PhoneToolName, input: Record<string, un
 
 const MAX_MODEL_CALLS = 8;
 
-function isPhoneTool(name: string): name is PhoneToolName {
+export function isPhoneTool(name: string): name is PhoneToolName {
   return (PHONE_TOOLS as readonly string[]).includes(name);
 }
 
-function contextLine(ctx: UserContext, localTime: string, origin: LatLng | null, cell: CellId | undefined): string {
+export function contextLine(ctx: UserContext, localTime: string, origin: LatLng | null, cell: CellId | undefined): string {
   const place = cell ? placeForCell(cell) : undefined;
   const city = place ? getCity(place.cityId) : undefined;
   const nb = city && place ? getNeighbourhood(city, place.neighbourhoodId) : undefined;
@@ -348,7 +361,7 @@ function finish(d: AgentDeps, s: AgentState, reply: AiReply): AiTurn {
   return { reply, places, routes, pending: [], state: seal(d, s) };
 }
 
-function seal(d: AgentDeps, s: AgentState): string {
+export function seal(d: ToolDeps, s: AgentState): string {
   s.at = Date.now();
   // Keep the state small: drop the oldest places once there are many.
   const keys = Object.keys(s.places);

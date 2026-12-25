@@ -94,6 +94,9 @@ Needs `ANTHROPIC_API_KEY` on the server. Answers take 10 to 30 seconds.
 - [ ] "Where did I spend the most time this month?" answers from the memory.
 - [ ] Camera button: photograph a shop sign or menu. The answer describes it and, when possible, matches a real place nearby. Long-press the camera for a gallery photo.
 - [ ] Mic button: speak a question; it is sent when you stop. Speaker button: replies are read aloud.
+- [ ] After sending a spoken question, by the mic button or the keyboard's own dictation, the text box is empty.
+- [ ] Phone button (needs `DEEPGRAM_API_KEY` on the server): the first call explains where your voice goes. Haunts greets you; ask for a cafe and it answers within a few seconds. Talk over it: it stops at once. Test on the loudspeaker, where echo is hardest.
+- [ ] In a call: Mute, then speak, and it does not react. Lock an iPhone and it keeps talking. End the call: the conversation is in the chat with its place cards, and a typed follow-up remembers it.
 - [ ] Me, AI, turn "Let Ask use my memory" off, ask a memory question: it answers without the memory and nothing is shared.
 - [ ] Crew tab: Crew coach and The crew paper show real member names and numbers.
 - [ ] Card tab: the card shows an AI caption; "Remove AI caption" hides it.
