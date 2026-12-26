@@ -110,6 +110,29 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="section solid" aria-labelledby="about">
+        <div className="section-head">
+          <span className="tag">About</span>
+          <h2 id="about" data-walk="">Made in Bengaluru, for Bengaluru first.</h2>
+        </div>
+        <div className="grid-2">
+          <article className="card reveal">
+            <h3>Sudeep Gowda, founder</h3>
+            <p>A software engineer in Bengaluru who builds the whole of Haunts: the phone app, the server and the AI behind Ask.</p>
+            <div className="btn-row">
+              <a className="btn alt" href={SITE.founder} target="_blank" rel="noreferrer">More about Sudeep</a>
+            </div>
+          </article>
+          <article className="card reveal">
+            <h3>Part of MatCrypt</h3>
+            <p>Haunts is made by MatCrypt, an early-stage startup in Bengaluru, and began in October 2026. The app is free today. Planned income: city challenges for colleges and companies, and drops from local brands.</p>
+            <div className="btn-row">
+              <a className="btn alt" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section className="section solid" aria-labelledby="try">
         <div className="card dark reveal" style={{ padding: 'clamp(28px, 5vw, 64px)', gap: 24 }}>
           <h2 id="try" data-walk="">Try it on your phone.</h2>

@@ -6,6 +6,8 @@ export const SITE = {
   workflow: 'https://github.com/MatCrypt-Lab/Haunts/actions/workflows/build-apps.yml',
   releases: 'https://github.com/MatCrypt-Lab/Haunts/releases',
   author: 'https://github.com/SudeepGowda55',
+  founder: 'https://sudeepgowda.tech',
+  email: 'contact@matcrypt.tech',
 } as const;
 
 export const OG_IMAGE = { url: `${SITE.url}/og.png`, width: 1200, height: 627, alt: 'Haunts: your city starts in fog' };
